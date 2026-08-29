@@ -1,0 +1,201 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id               String            @id @default(uuid())
+  email            String            @unique
+  passwordHash     String
+  fullName         String
+  targetCareerId   String?
+  targetCareer     Career?           @relation(fields: [targetCareerId], references: [id])
+  xp               Int               @default(0)
+  level            Int               @default(1)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  assessments      Assessment[]
+  skillScores      SkillScore[]
+  roadmaps         Roadmap[]
+  roadmapTasks     RoadmapTask[]
+  userAchievements UserAchievement[]
+
+  @@map("users")
+}
+
+model Career {
+  id          String       @id @default(uuid())
+  name        String       @unique
+  slug        String       @unique
+  description String
+  icon        String?
+  createdAt   DateTime     @default(now())
+
+  skills      Skill[]
+  users       User[]
+  assessments Assessment[]
+  questions   Question[]
+  roadmaps    Roadmap[]
+
+  @@map("careers")
+}
+
+model Skill {
+  id          String       @id @default(uuid())
+  name        String
+  slug        String
+  description String
+  careerId    String
+  career      Career       @relation(fields: [careerId], references: [id], onDelete: Cascade)
+  targetScore Float        @default(80.0)
+  createdAt   DateTime     @default(now())
+
+  questions   Question[]
+  skillScores SkillScore[]
+
+  @@unique([name, careerId])
+  @@map("skills")
+}
+
+model Question {
+  id            String             @id @default(uuid())
+  questionText  String
+  codeSnippet   String?
+  options       String[]
+  correctAnswer Int
+  explanation   String
+  difficulty    String             @default("Medium") // Easy, Medium, Hard
+  skillId       String
+  skill         Skill              @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  careerId      String
+  career        Career             @relation(fields: [careerId], references: [id], onDelete: Cascade)
+  createdAt     DateTime           @default(now())
+
+  answers       AssessmentAnswer[]
+
+  @@map("questions")
+}
+
+model Assessment {
+  id              String             @id @default(uuid())
+  userId          String
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  careerId        String
+  career          Career             @relation(fields: [careerId], references: [id], onDelete: Cascade)
+  totalQuestions  Int
+  correctAnswers  Int
+  overallScore    Float
+  careerReadiness Float
+  status          String             @default("COMPLETED") // IN_PROGRESS, COMPLETED
+  completedAt     DateTime?
+  createdAt       DateTime           @default(now())
+
+  answers         AssessmentAnswer[]
+  skillScores     SkillScore[]
+  roadmaps        Roadmap[]
+
+  @@map("assessments")
+}
+
+model AssessmentAnswer {
+  id             String     @id @default(uuid())
+  assessmentId   String
+  assessment     Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  questionId     String
+  question       Question   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  selectedAnswer Int
+  isCorrect      Boolean
+  skillId        String
+  createdAt      DateTime   @default(now())
+
+  @@map("assessment_answers")
+}
+
+model SkillScore {
+  id           String     @id @default(uuid())
+  assessmentId String
+  assessment   Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skillId      String
+  skill        Skill      @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  skillName    String
+  userScore    Float
+  targetScore  Float      @default(80.0)
+  gap          Float
+  status       String     // Strong, Developing, Needs Improvement
+  createdAt    DateTime   @default(now())
+
+  @@map("skill_scores")
+}
+
+model Roadmap {
+  id                 String        @id @default(uuid())
+  userId             String
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  careerId           String
+  career             Career        @relation(fields: [careerId], references: [id], onDelete: Cascade)
+  assessmentId       String?
+  assessment         Assessment?   @relation(fields: [assessmentId], references: [id], onDelete: SetNull)
+  totalTasks         Int           @default(0)
+  completedTasks     Int           @default(0)
+  progressPercentage Float         @default(0.0)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  tasks              RoadmapTask[]
+
+  @@map("roadmaps")
+}
+
+model RoadmapTask {
+  id                   String    @id @default(uuid())
+  roadmapId            String
+  roadmap              Roadmap   @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  userId               String
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title                String
+  description          String
+  skillId              String
+  skillName            String
+  priority             String    @default("Medium") // High, Medium, Low
+  status               String    @default("PENDING") // PENDING, COMPLETED
+  completionPercentage Float     @default(0.0)
+  order                Int       @default(0)
+  createdAt            DateTime  @default(now())
+  completedAt          DateTime?
+
+  @@map("roadmap_tasks")
+}
+
+model Achievement {
+  id               String            @id @default(uuid())
+  slug             String            @unique
+  title            String
+  description      String
+  icon             String
+  xpReward         Int               @default(50)
+  criteriaType     String            // FIRST_ASSESSMENT, ROADMAP_TASK, SKILL_IMPROVE, ROADMAP_80, CAREER_READY_80, SCORE_90, AI_ANALYSIS
+  criteriaValue    Float             @default(1.0)
+
+  userAchievements UserAchievement[]
+
+  @@map("achievements")
+}
+
+model UserAchievement {
+  id            String      @id @default(uuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  unlockedAt    DateTime    @default(now())
+
+  @@unique([userId, achievementId])
+  @@map("user_achievements")
+}

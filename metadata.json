@@ -1,0 +1,7 @@
+{
+  "name": "Skill Gap AI - AI Career Skill Assessment & Roadmap",
+  "description": "AI-powered career skill assessment, personalized learning roadmaps, real-time Live voice mock interviews, Lyria study soundtrack generator, and portfolio visual design studio.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

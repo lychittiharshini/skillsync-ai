@@ -1,0 +1,85 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile, targets, and executive metrics",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "fullName": { "type": "string" },
+        "targetCareerId": { "type": "string" },
+        "customCareerName": { "type": "string" },
+        "readinessIndex": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["email", "fullName"]
+    },
+    "Assessment": {
+      "title": "Assessment",
+      "description": "Diagnostic assessment evaluation record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "careerId": { "type": "string" },
+        "careerName": { "type": "string" },
+        "overallScore": { "type": "number" },
+        "skillScores": { "type": "array" },
+        "submittedAt": { "type": "string" }
+      },
+      "required": ["userId", "careerId", "overallScore", "submittedAt"]
+    },
+    "Roadmap": {
+      "title": "Roadmap",
+      "description": "Personalized career roadmap with actionable milestones",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "careerId": { "type": "string" },
+        "careerName": { "type": "string" },
+        "milestones": { "type": "array" },
+        "completedMilestoneIds": { "type": "array" },
+        "activeMilestoneId": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId", "careerId", "milestones"]
+    },
+    "GeneratedMedia": {
+      "title": "GeneratedMedia",
+      "description": "User created music clips and images",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["music", "image"] },
+        "title": { "type": "string" },
+        "prompt": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "metadata": { "type": "object" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["userId", "type", "title", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile documents"
+    },
+    "/users/{userId}/assessments/{assessmentId}": {
+      "schema": "Assessment",
+      "description": "Diagnostic evaluation records"
+    },
+    "/users/{userId}/roadmaps/{roadmapId}": {
+      "schema": "Roadmap",
+      "description": "Career roadmap milestone tracks"
+    },
+    "/users/{userId}/generatedMedia/{mediaId}": {
+      "schema": "GeneratedMedia",
+      "description": "Lyria music tracks and Gemini generated visual assets"
+    }
+  }
+}
